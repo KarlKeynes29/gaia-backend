@@ -24,39 +24,11 @@ interface FilterQueryParams {
     sortBy?: string;
 }
 
-export const getAllProducts = async (
-    req: Request<{}, {}, {}, FilterQueryParams>,
-    res: Response
-) => {
-	try {
-		const page = Math.max(1, Number(req.query.page) || 1);
-		const limit = Math.max(1, Number(req.query.limit) || 10);
-		const offset = (page - 1) * limit;
-		
-		const [games, merch] = await Promise.all([
-			Game.findAll({ limit, offset }),
-			MerchItem.findAll({ limit, offset })
-       	]);
-
-		const allProducts = [...games, ...merch];
-		
-        return res.status(200).json({
-            message: 'Products successfully fetched!',
-            data: allProducts,
-        });
-    } catch (error) {
-        console.error(`Error in fetching the products.`, error);
-        return res.status(500).json({
-            message: `Failed to retrieve the products due to a server error.`,
-        });
-    }
-};
-
 export const searchProduct = async (req: Request, res: Response) => {
 	const { q, minPrice, maxPrice } = req.query;
 
 	const page = Math.max(1, Number(req.query.page) || 1);
-	const limit = Math.max(1, Number(req.query.limit) || 10);
+	const limit = Math.min(Math.max(1, Number(req.query.limit) || 10), 100);
 	const offset = (page - 1) * limit;
 	
 	const whereClause: WhereOptions = {};
