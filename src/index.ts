@@ -4,7 +4,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { initializeDb } from './models';
 import authRouter from './routers/authRouter';
-import gameRouter from './routers/gameRouter';
+import productRouter from './routers/productRouter';
 import cartRouter from './routers/cartRouter';
 import userRouter from './routers/userRouter';
 
@@ -16,7 +16,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/v1/auth', authRouter);
-app.use('/api/v1/games', gameRouter);
+app.use('/api/v1/products', productRouter);
 app.use('/api/v1/cart', cartRouter);
 app.use('/api/v1/users', userRouter);
 

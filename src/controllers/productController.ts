@@ -24,42 +24,42 @@ interface FilterQueryParams {
     sortBy?: string;
 }
 
-export const searchProduct = async (req: Request, res: Response) => {
-	const { q, minPrice, maxPrice } = req.query;
+export const searchProduct = async (req: Request<'', '', '', FilterQueryParams>, res: Response) => {
+	const { searchValue, priceFrom, priceTo } = req.query;
 
 	const page = Math.max(1, Number(req.query.page) || 1);
 	const limit = Math.min(Math.max(1, Number(req.query.limit) || 10), 100);
 	const offset = (page - 1) * limit;
-	
+
 	const whereClause: WhereOptions = {};
-	
-	if (q) {
+
+	if (searchValue) {
 		(whereClause as Record<symbol, any>)[Op.or] = [
-			{ title: { [Op.iLike]: `%${q}%` } },
-			{ description: { [Op.iLike]: `%${q}%` } },
+			{ title: { [Op.iLike]: `%${searchValue}%` } },
+			{ description: { [Op.iLike]: `%${searchValue}%` } },
 		];
 	}
 
-	if (minPrice || maxPrice) {
+	if (priceFrom || priceTo) {
 		const priceFilter: Record<symbol, number> = {};
-		
-		if (minPrice) {
-			priceFilter[Op.gte] = Number(minPrice);
+
+		if (priceFrom) {
+			priceFilter[Op.gte] = Number(priceFrom);
 		}
-	
-		if (maxPrice) {
-			priceFilter[Op.lte] = Number(maxPrice);
+
+		if (priceTo) {
+			priceFilter[Op.lte] = Number(priceTo);
 		}
-		
+
 		(whereClause as Record<string, any>).price = priceFilter;
 	}
-	
+
 	try {
 		const [games, merch] = await Promise.all([
 			Game.findAll({ where: whereClause, limit, offset }),
 			MerchItem.findAll({ where: whereClause, limit, offset }),
 		]);
-		
+
 		const allProducts = [...games, ...merch];
 
 		return res.status(200).json({
@@ -71,7 +71,7 @@ export const searchProduct = async (req: Request, res: Response) => {
 			},
 			data: allProducts,
 		})
-		
+
 	} catch (error) {
 		console.error('Error executing product search:', error);
 		return res.status(500).json({
@@ -136,8 +136,8 @@ export const addProduct = async (req: Request<{}, {}, ProductInterface, { type: 
 export const deleteProduct = async (req: Request<{type: string, id: string}>, res: Response) => {
 	const { type, id } = req.params;
 	const targetModel = getModel(type);
-	
-	if (!targetModel) { 
+
+	if (!targetModel) {
 	 	return res.status(400).json({
             message: 'Invalid product type!',
         });
@@ -145,13 +145,13 @@ export const deleteProduct = async (req: Request<{type: string, id: string}>, re
 	try {
 		const product = await targetModel.findByPk(id);
 
-		if (!product) { 
+		if (!product) {
 			return res.status(404).json({
 				message: `${type.charAt(0) + type.slice(1)} with ID: ${id} was not found.`,
 			});
 		}
 		await product.destroy();
-		
+
 	    return res.status(200).json({
 	      message: `${type.charAt(0).toUpperCase() + type.slice(1)} product deleted successfully!`,
 	    });
@@ -165,7 +165,7 @@ export const editProduct = async (req: Request<{ type: string, id: string}>, res
 	const { type, id } = req.params;
 	const targetModel = getModel(type);
 
-	if (!targetModel) { 
+	if (!targetModel) {
 	 	return res.status(400).json({
             message: 'Invalid product type!',
         });
