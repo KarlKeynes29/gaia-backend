@@ -24,7 +24,7 @@ interface FilterQueryParams {
     sortBy?: string;
 }
 
-export const searchProduct = async (req: Request<'', '', '', FilterQueryParams>, res: Response) => {
+export const searchProduct = async (req: Request<{}, {}, {}, FilterQueryParams>, res: Response) => {
 	const { searchValue, priceFrom, priceTo } = req.query;
 
 	const page = Math.max(1, Number(req.query.page) || 1);
@@ -80,7 +80,7 @@ export const searchProduct = async (req: Request<'', '', '', FilterQueryParams>,
 	}
 };
 
-const getProductById = async (req: Request<{ type: string, id: string }>, res: Response) => {
+export const getProductById = async (req: Request<{ type: string, id: string }>, res: Response) => {
     const { type, id } = req.params;
     const targetModel = getModel(type);
 
@@ -128,7 +128,7 @@ export const addProduct = async (req: Request<{}, {}, ProductInterface, { type: 
             data: product
         });
     } catch (error) {
-        console.error('Error in adding the game!', error);
+        console.error('Error in adding the product!', error);
         return res.status(500).json({ message: 'Internal server error while adding.' });
     }
 }
@@ -156,7 +156,7 @@ export const deleteProduct = async (req: Request<{type: string, id: string}>, re
 	      message: `${type.charAt(0).toUpperCase() + type.slice(1)} product deleted successfully!`,
 	    });
 	} catch (error) {
-	    console.error('Error in adding the game!', error);
+	    console.error('Error in deleting the product!', error);
 	    return res.status(500).json({ message: 'Internal server error while deleting.' });
 	}
 }
@@ -174,11 +174,11 @@ export const editProduct = async (req: Request<{ type: string, id: string}>, res
 	const product = await targetModel.findByPk(id);
 	if (!product) {
 		return res.status(404).json({
-			message: `${type.charAt(0)} + ${type.slice(1)} with ID: ${id} was not found.}`
+			message: `${type.charAt(0)} + ${type.slice(1)} with ID: ${id} was not found.`
 		});
 	}
 	try {
-		const updatedProduct = product.update(req.body as any);
+		const updatedProduct = await product.update(req.body as any);
 
 		return res.status(200).json({
 	      message: `${type.charAt(0).toUpperCase()}${type.slice(1)} updated successfully!`,

@@ -82,7 +82,7 @@ export const seedDatabase = async () => {
         const cart = await Cart.create({
             user_id: user.id,
             status: 'ACTIVE',
-        });``
+        });
 
 
     console.log('Creating carts and cart items...');
@@ -130,7 +130,7 @@ export const seedDatabase = async () => {
     console.log('✅ Database seeded successfully!');
     process.exit(0);
   } catch (error) {
-    console.error('❌ Error seeding database:', error);
+  	console.error('❌ Error seeding database:', error);
     process.exit(1);
   }
 };

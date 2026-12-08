@@ -4,7 +4,7 @@ import { verify, isAdmin } from '../controllers/authController'
 
 const router = Router();
 
-router.get('/', productController.getAllProducts);
+router.get('/', productController.searchProduct);
 router.post('/add', verify, isAdmin, productController.addProduct);
 router.patch('/:id', verify, isAdmin, productController.editProduct);
 router.delete('/:id', verify, isAdmin, productController.deleteProduct);
